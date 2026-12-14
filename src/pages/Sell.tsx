@@ -3,7 +3,7 @@ import {
   AlertCircle, CheckCircle2, ArrowRight, BadgeCheck, Camera, CalendarClock,
   Repeat, ShieldCheck, MessageCircle, FileText, PlayCircle,
 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabase, hasSupabase } from '@/lib/supabase';
 import {
   MATERIAL_OPTIONS, UNITS_BY_RUBRO, QUALITY_OPTIONS, RECURRING_OPTIONS, QUALITY_CHECKLIST,
   formatSoles, tieredFeeCents, feeTierLabel,
@@ -96,8 +96,8 @@ export default function Sell({ onNavigate }: Props) {
 
     setLoading(true);
     const priceCents = subtotalCents;
-    if (isDemo) {
-      // En Modo Demo la publicación se simula sin escribir en la base
+    if (isDemo || !hasSupabase) {
+      // En Modo Demo (o sin base de datos) la publicación se simula sin escribir en la base
       setLoading(false);
       setSuccess(true);
       return;

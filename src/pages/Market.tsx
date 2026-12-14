@@ -1,12 +1,32 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, PackageSearch } from 'lucide-react';
-import { supabase, type Listing } from '@/lib/supabase';
+import { supabase, hasSupabase, type Listing } from '@/lib/supabase';
 import { MATERIAL_LABELS, MATERIAL_OPTIONS } from '@/lib/format';
 import ListingCard from '@/components/ListingCard';
 import ListingDetail from '@/components/ListingDetail';
 import type { Page } from '@/components/Header';
 
 type Props = { onNavigate: (p: Page) => void };
+
+// Publicaciones de ejemplo (solo se usan si no hay conexión a la base de datos)
+const DEMO_LISTINGS: Listing[] = [
+  {
+    id: 'demo-1', seller_id: null, material: 'sandia', other: 'Descarte de sandía para alimento animal',
+    qty: 40, unit: 'jabas', size: null, price_cents: 8000, zone: 'Virú, La Libertad', status: 'activa',
+    created_at: new Date().toISOString(), lot_min: 10, lot_total: 40, quality: 'Descarte fresco del día',
+    freight_share_cents: 200, available_until: new Date(Date.now() + 5 * 86400000).toISOString(),
+    recurring: null, photos: ['https://images.pexels.com/photos/4750274/pexels-photo-4750274.jpeg'],
+    quality_check: null, unit_validated: true,
+  },
+  {
+    id: 'demo-2', seller_id: null, material: 'calzado', other: 'Retazos de cuero para artesanía',
+    qty: 120, unit: 'kg', size: null, price_cents: 18000, zone: 'El Porvenir, Trujillo', status: 'activa',
+    created_at: new Date().toISOString(), lot_min: 20, lot_total: 120, quality: 'Retazos limpios, sin tratar',
+    freight_share_cents: 150, available_until: null, recurring: null,
+    photos: ['https://images.pexels.com/photos/2529148/pexels-photo-2529148.jpeg'],
+    quality_check: null, unit_validated: true,
+  },
+];
 
 export default function Market({ onNavigate }: Props) {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -16,6 +36,11 @@ export default function Market({ onNavigate }: Props) {
   const [selected, setSelected] = useState<Listing | null>(null);
 
   useEffect(() => {
+    if (!hasSupabase) {
+      setListings(DEMO_LISTINGS);
+      setLoading(false);
+      return;
+    }
     supabase
       .from('listings')
       .select('*')

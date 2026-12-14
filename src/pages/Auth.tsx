@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AlertCircle, Recycle, PlayCircle } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabase, hasSupabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import type { Page } from '@/components/Header';
 
@@ -19,6 +19,12 @@ export default function Auth({ onNavigate }: Props) {
     e.preventDefault();
     setError(null);
     setLoading(true);
+
+    if (!hasSupabase) {
+      setLoading(false);
+      setError('La creación de cuentas requiere conexión a la base de datos. Usa el Modo Demo para probar la app.');
+      return;
+    }
 
     if (mode === 'signup') {
       const { error: err } = await supabase.auth.signUp({

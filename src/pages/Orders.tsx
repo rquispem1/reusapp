@@ -3,7 +3,7 @@ import {
   Package, AlertCircle, CheckCircle2, Truck, Wallet, ShieldCheck, MessageCircle,
   FileText, MapPin, Store, ShoppingBag,
 } from 'lucide-react';
-import { supabase, type Order, type OrderEvent } from '@/lib/supabase';
+import { supabase, hasSupabase, type Order, type OrderEvent } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useDemo, DEMO_SCENARIOS } from '@/context/DemoContext';
 import {
@@ -24,6 +24,7 @@ export default function Orders({ onNavigate }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (!hasSupabase) { setLoading(false); return; }
     setLoading(true);
     const { data } = await supabase
       .from('orders')

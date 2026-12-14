@@ -1,11 +1,16 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string;
-const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-export const supabase = createClient(url, anon, {
-  auth: { persistSession: true, autoRefreshToken: true },
-});
+// Sin credenciales configuradas, la app funciona en Modo Demo sin base de datos.
+export const supabase: SupabaseClient = url && anon
+  ? createClient(url, anon, {
+      auth: { persistSession: true, autoRefreshToken: true },
+    })
+  : (null as unknown as SupabaseClient);
+
+export const hasSupabase = !!(url && anon);
 
 export type Listing = {
   id: string;

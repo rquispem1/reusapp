@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { supabase, type Profile } from '@/lib/supabase';
+import { supabase, hasSupabase, type Profile } from '@/lib/supabase';
 
 const DEMO_USER_ID = '00000000-0000-0000-0000-000000000000';
 
@@ -85,7 +85,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [session, loadProfile, isDemo]);
 
   useEffect(() => {
-    if (isDemo) { setLoading(false); return; }
+    if (isDemo || !hasSupabase) {
+      // Sin conexión a la base (o en demo), el usuario demo precargado entra solo
+      if (!isDemo) enterDemo();
+      setLoading(false);
+      return;
+    }
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
@@ -123,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('reusapp-demo');
     setIsDemo(false);
     setProfile(null);
-    await supabase.auth.signOut();
+    if (hasSupabase) await supabase.auth.signOut();
   }, []);
 
   // En demo, el usuario existe pero sin sesión real de Supabase
