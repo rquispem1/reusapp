@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   AlertCircle, CheckCircle2, ArrowRight, BadgeCheck, Camera, CalendarClock,
-  Repeat, ShieldCheck, MessageCircle, FileText,
+  Repeat, ShieldCheck, MessageCircle, FileText, PlayCircle,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import {
@@ -23,7 +23,7 @@ const PHOTO_PLACEHOLDERS = [
 ];
 
 export default function Sell({ onNavigate }: Props) {
-  const { user, isDemo } = useAuth();
+  const { user, isDemo, enterDemo } = useAuth();
   const [material, setMaterial] = useState<string>('');
   const [other, setOther] = useState('');
   const [qty, setQty] = useState('');
@@ -50,12 +50,15 @@ export default function Sell({ onNavigate }: Props) {
     return (
       <div className="section py-12">
         <div className="card mx-auto max-w-md text-center">
-          <h1 className="font-sora text-2xl font-bold text-ink dark:text-brand-50">Para vender necesitas una cuenta</h1>
+          <h1 className="font-sora text-2xl font-bold text-ink dark:text-brand-50">Prueba como vendedor en Modo Demo</h1>
           <p className="mt-2 text-sm text-muted dark:text-brand-200">
-            Entra o crea una cuenta para publicar tus sobrantes. ReUsApp verifica a los vendedores.
+            Publica sin crear cuenta: la publicación se simula localmente, sin contraseña ni registro.
           </p>
-          <button onClick={() => onNavigate('auth')} className="btn-primary mt-5 w-full">
-            Crear cuenta o entrar <ArrowRight className="h-4 w-4" />
+          <button onClick={enterDemo} className="btn-accent mt-5 w-full">
+            <PlayCircle className="h-4 w-4" /> Probar en Modo Demo (Sin registro)
+          </button>
+          <button onClick={() => onNavigate('auth')} className="btn-ghost mt-2 w-full">
+            O crea una cuenta real
           </button>
         </div>
       </div>

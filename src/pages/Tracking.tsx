@@ -17,7 +17,7 @@ const STEPS = [
 ];
 
 export default function Tracking({ onNavigate }: Props) {
-  const { demoOrders, advanceDemoOrder } = useDemo();
+  const { demoOrders, advanceDemoOrder, role, setRole } = useDemo();
   const [selectedCode, setSelectedCode] = useState<string>(demoOrders[0]?.code ?? '');
 
   const order = demoOrders.find((o) => o.code === selectedCode) ?? demoOrders[0];
@@ -72,9 +72,19 @@ export default function Tracking({ onNavigate }: Props) {
 
       {/* Botón de simulación en vivo */}
       <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-2xl bg-brand-50 p-4 dark:bg-brand-800/50 sm:flex-row sm:items-center">
-        <p className="text-sm text-muted dark:text-brand-200">
-          <strong className="text-ink dark:text-brand-50">Demostración en vivo:</strong> simula cómo el vendedor avanza el estado y el comprador lo ve al instante.
-        </p>
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-white p-1 dark:bg-brand-900">
+          {(['vendedor', 'comprador'] as const).map((r) => (
+            <button
+              key={r}
+              onClick={() => setRole(r)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${role === r
+                ? 'bg-brand-500 text-white shadow-sm'
+                : 'text-muted hover:bg-brand-50 dark:text-brand-200 dark:hover:bg-brand-800'}`}
+            >
+              Vista {r === 'vendedor' ? 'Vendedor' : 'Comprador'}
+            </button>
+          ))}
+        </div>
         <button
           onClick={() => advanceDemoOrder(order.code)}
           disabled={order.step >= 4}

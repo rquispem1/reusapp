@@ -93,6 +93,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.session?.user?.id) {
         loadProfile(data.session.user.id).finally(() => setLoading(false));
       } else {
+        // Sin sesión real: entra automáticamente al Modo Demo (usuario precargado)
+        enterDemo();
         setLoading(false);
       }
     });
@@ -109,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       sub.subscription.unsubscribe();
     };
-  }, [loadProfile, isDemo]);
+  }, [loadProfile, isDemo, enterDemo]);
 
   const enterDemo = useCallback(() => {
     localStorage.setItem('reusapp-demo', '1');

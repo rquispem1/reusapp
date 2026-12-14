@@ -15,8 +15,8 @@ import type { Page } from '@/components/Header';
 type Props = { onNavigate: (p: Page) => void };
 
 export default function Orders({ onNavigate }: Props) {
-  const { user, isAdmin } = useAuth();
-  const { role } = useDemo();
+  const { user, isAdmin, isDemo } = useAuth();
+  const { role, demoOrders } = useDemo();
   const [orders, setOrders] = useState<Order[]>([]);
   const [events, setEvents] = useState<Record<string, OrderEvent[]>>({});
   const [loading, setLoading] = useState(true);
@@ -47,8 +47,8 @@ export default function Orders({ onNavigate }: Props) {
 
   useEffect(() => {
     if (!user) { setLoading(false); return; }
-    load();
-  }, [user, load]);
+    if (!isDemo) load();
+  }, [user, isDemo, load]);
 
   if (!user) {
     return (
@@ -57,6 +57,33 @@ export default function Orders({ onNavigate }: Props) {
           <h1 className="font-sora text-2xl font-bold text-ink dark:text-brand-50">Inicia sesión para ver tus pedidos</h1>
           <button onClick={() => onNavigate('auth')} className="btn-primary mt-5 w-full">Crear cuenta o entrar</button>
         </div>
+      </div>
+    );
+  }
+
+  if (isDemo) {
+    return (
+      <div className="section py-8 sm:py-12">
+        <h1 className="font-sora text-3xl font-bold text-ink dark:text-brand-50">Mis pedidos (Demo)</h1>
+        <p className="mt-2 text-muted dark:text-brand-200">
+          Estás viendo pedidos de ejemplo del Modo Demo. Para seguimiento interactivo, abre la pestaán Seguimiento.
+        </p>
+        <div className="mt-6 space-y-4">
+          {demoOrders.map((o) => (
+            <div key={o.code} className="card flex flex-wrap items-center gap-4">
+              <img src={o.photo} alt={o.title} className="h-16 w-16 rounded-xl object-cover" loading="lazy" />
+              <div className="min-w-[180px] flex-1">
+                <p className="font-sora font-bold text-ink dark:text-brand-50">{o.code} · {o.title}</p>
+                <p className="text-xs text-muted dark:text-brand-200">
+                  Vendedor: {o.seller} · {o.qty} {o.unit} · Llega: {formatDateLima(o.eta)}
+                </p>
+              </div>
+              <span className="badge">{o.step >= 4 ? 'Entregado' : 'En proceso'}</span>
+              <button onClick={() => onNavigate('tracking')} className="btn-primary !py-2 text-sm">Ver seguimiento</button>
+            </div>
+          ))}
+        </div>
+        <button onClick={() => onNavigate('market')} className="btn-outline mt-6">Ir al mercado</button>
       </div>
     );
   }

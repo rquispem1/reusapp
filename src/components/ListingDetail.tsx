@@ -20,7 +20,7 @@ type Props = {
 };
 
 export default function ListingDetail({ listing, onClose, onNavigate }: Props) {
-  const { user, isDemo } = useAuth();
+  const { user, isDemo, enterDemo } = useAuth();
   const { addDemoOrder } = useDemo();
   const [loading, setLoading] = useState(false);
   const [receiptKind, setReceiptKind] = useState<'boleta' | 'factura'>('boleta');
@@ -41,17 +41,15 @@ export default function ListingDetail({ listing, onClose, onNavigate }: Props) {
   const hasReviews = false; // oculta bloque vacío automáticamente
 
   const handleOrder = async () => {
-    if (!user) {
-      onNavigate('auth');
-      return;
-    }
     if (receiptKind === 'factura' && !docNumber.trim()) {
       setError('Ingresa tu RUC para emitir la factura.');
       return;
     }
     setLoading(true);
     setError(null);
-    if (isDemo) {
+    if (!user || isDemo) {
+      // Sin cuenta o en demo: la compra se simula con el usuario demo precargado
+      if (!isDemo) enterDemo();
       addDemoOrder(listing, qty, receiptKind, docNumber.trim());
       setLoading(false);
       onNavigate('tracking');
